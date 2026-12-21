@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سوق الفلاح</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f7f5; color: #1b2e22; }
+    header { background: #1f7a4c; color: #fff; padding: 16px; text-align: center; font-weight: bold; }
+    .wrap { max-width: 680px; margin: 16px auto; padding: 0 12px; }
+    .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    button { border: 0; border-radius: 8px; padding: 10px; font-weight: bold; cursor: pointer; }
+    .role-btn { background: #dceee3; color: #145333; }
+    .role-btn.active { background: #1f7a4c; color: #fff; }
+    .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    input, select { width: 100%; box-sizing: border-box; padding: 10px; margin: 6px 0; border: 1px solid #cbd5e1; border-radius: 8px; }
+    .primary { background: #1f7a4c; color: #fff; width: 100%; }
+    .item { border-top: 1px solid #e2e8f0; padding-top: 10px; margin-top: 10px; }
+    .badge { font-size: 12px; color: #1f7a4c; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>سوق الفلاح — نسخة تجريبية</header>
+  <div class="wrap">
+    <div class="roles">
+      <button class="role-btn active" onclick="setRole('farmer', this)">فلاح</button>
+      <button class="role-btn" onclick="setRole('trader', this)">تاجر جملة</button>
+      <button class="role-btn" onclick="setRole('buyer', this)">مستهلك</button>
+    </div>
+
+    <div class="card" id="farmerBox">
+      <div class="badge">شهر أول مجاني — نشر عرض مباشر</div>
+      <input id="crop" placeholder="المنتج (مثال: بطاطا، طماطم)" />
+      <input id="qty" placeholder="الكمية (مثال: 500 كغ)" />
+      <input id="price" placeholder="السعر (مثال: 1.2 د)" />
+      <button class="primary" onclick="addOffer()">إضافة العرض</button>
+    </div>
+
+    <div class="card">
+      <strong>العروض المتاحة</strong>
+      <div id="list"></div>
+    </div>
+  </div>
+
+  <script>
+    let role = 'farmer';
+    const offers = JSON.parse(localStorage.getItem('souk_offers') || '[{"crop":"بطاطا عين دراهم","qty":"300 كغ","price":"1.1 د","role":"farmer"}]');
+
+    function setRole(r, el) {
+      role = r;
+      document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('farmerBox').style.display = (role === 'buyer') ? 'none' : 'block';
+    }
+
+    function addOffer() {
+      const crop = document.getElementById('crop').value.trim();
+      const qty = document.getElementById('qty').value.trim();
+      const price = document.getElementById('price').value.trim();
+      if (!crop || !qty || !price) return;
+      offers.unshift({ crop, qty, price, role });
+      localStorage.setItem('souk_offers', JSON.stringify(offers));
+      document.getElementById('crop').value = '';
+      document.getElementById('qty').value = '';
+      document.getElementById('price').value = '';
+      render();
+    }
+
+    function render() {
+      const list = document.getElementById('list');
+      list.innerHTML = offers.map(o => `
+        <div class="item">
+          <div><strong>${o.crop}</strong> — ${o.price}</div>
+          <div style="font-size:13px;color:#475569">الكمية: ${o.qty}</div>
+        </div>
+      `).join('');
+    }
+    render();
+  </script>
+</body>
+</html>
