@@ -3,78 +3,401 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سوق الفلاح</title>
+  <meta name="theme-color" content="#166534" />
+  <title>سوق الفلاح | من الحقل مباشرة</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f7f5; color: #1b2e22; }
-    header { background: #1f7a4c; color: #fff; padding: 16px; text-align: center; font-weight: bold; }
-    .wrap { max-width: 680px; margin: 16px auto; padding: 0 12px; }
-    .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    button { border: 0; border-radius: 8px; padding: 10px; font-weight: bold; cursor: pointer; }
-    .role-btn { background: #dceee3; color: #145333; }
-    .role-btn.active { background: #1f7a4c; color: #fff; }
-    .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-    input, select { width: 100%; box-sizing: border-box; padding: 10px; margin: 6px 0; border: 1px solid #cbd5e1; border-radius: 8px; }
-    .primary { background: #1f7a4c; color: #fff; width: 100%; }
-    .item { border-top: 1px solid #e2e8f0; padding-top: 10px; margin-top: 10px; }
-    .badge { font-size: 12px; color: #1f7a4c; font-weight: bold; }
+    :root {
+      --primary: #166534;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 76px;
+    }
+    header {
+      background: linear-gradient(135deg, #14532d, #15803d);
+      color: #fff;
+      padding: 18px 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 10px rgba(0,0,0,.12);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .logo { font-size: 20px; font-weight: 800; }
+    .role-pill {
+      background: rgba(255,255,255,.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .search-box {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .cats {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .cat.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .grid { display: grid; gap: 12px; }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15,23,42,.05);
+      border: 1px solid var(--border);
+    }
+    .thumb {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      display: block;
+      background: #e2e8f0;
+    }
+    .card-body { padding: 14px; }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .title { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+    .meta { font-size: 12px; color: var(--muted); }
+    .price {
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .tags { display: flex; gap: 6px; margin: 10px 0 12px; flex-wrap: wrap; }
+    .tag {
+      font-size: 11px;
+      background: #f1f5f9;
+      color: #334155;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .actions { display: flex; gap: 8px; }
+    .btn {
+      flex: 1;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #f8fafc; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: #fee2e2; color: #b91c1c; flex: 0 0 auto; padding: 10px 12px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin: 10px 0 4px; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .preview-box {
+      margin-top: 8px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .preview-box img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      display: block;
+    }
+    .nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 64px;
+      z-index: 20;
+    }
+    .nav button {
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav button.active { color: var(--primary); }
+    .hidden { display: none; }
+    .empty { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 14px; }
   </style>
 </head>
 <body>
-  <header>سوق الفلاح — نسخة تجريبية</header>
-  <div class="wrap">
-    <div class="roles">
-      <button class="role-btn active" onclick="setRole('farmer', this)">فلاح</button>
-      <button class="role-btn" onclick="setRole('trader', this)">تاجر جملة</button>
-      <button class="role-btn" onclick="setRole('buyer', this)">مستهلك</button>
+  <header>
+    <div class="header-top">
+      <div class="logo">🌿 سوق الفلاح</div>
+      <div class="role-pill" id="roleBadge">فلاح</div>
     </div>
+    <input id="searchInput" class="search-box" placeholder="ابحث عن منتج أو ولاية (مثال: بطاطا، جندوبة...)" oninput="render()" />
+  </header>
 
-    <div class="card" id="farmerBox">
-      <div class="badge">شهر أول مجاني — نشر عرض مباشر</div>
-      <input id="crop" placeholder="المنتج (مثال: بطاطا، طماطم)" />
-      <input id="qty" placeholder="الكمية (مثال: 500 كغ)" />
-      <input id="price" placeholder="السعر (مثال: 1.2 د)" />
-      <button class="primary" onclick="addOffer()">إضافة العرض</button>
-    </div>
+  <main class="container">
+    <section id="tab-home">
+      <div class="cats" id="cats">
+        <button class="cat active" onclick="setCat('الكل', this)">الكل</button>
+        <button class="cat" onclick="setCat('خضر', this)">خضر</button>
+        <button class="cat" onclick="setCat('غلال', this)">غلال</button>
+        <button class="cat" onclick="setCat('حبوب', this)">حبوب</button>
+        <button class="cat" onclick="setCat('زيوت', this)">زيوت</button>
+      </div>
+      <div class="grid" id="list"></div>
+    </section>
 
-    <div class="card">
-      <strong>العروض المتاحة</strong>
-      <div id="list"></div>
-    </div>
-  </div>
+    <section id="tab-add" class="hidden">
+      <div class="card card-body">
+        <h3 style="margin:0 0 6px;">نشر عرض جديد</h3>
+        <div class="meta">تُختار صورة المنتج تلقائياً حسب الاسم والفئة دون الحاجة لرفع صور.</div>
+
+        <label>اسم المنتج</label>
+        <input id="crop" placeholder="مثال: بطاطا، طماطم، زيت زيتون" oninput="updateAutoPreview()" />
+
+        <label>الفئة</label>
+        <select id="category" onchange="updateAutoPreview()">
+          <option value="خضر">خضر</option>
+          <option value="غلال">غلال</option>
+          <option value="حبوب">حبوب</option>
+          <option value="زيوت">زيوت</option>
+        </select>
+
+        <div class="preview-box">
+          <img id="photoPreview" alt="صورة المنتج التلقائية" />
+        </div>
+
+        <label>الكمية المتوفرة</label>
+        <input id="qty" placeholder="مثال: 500 كغ أو 10 قنطار" />
+
+        <label>السعر</label>
+        <input id="price" placeholder="مثال: 1.2 د/كغ" />
+
+        <label>الولاية / المنطقة</label>
+        <input id="region" placeholder="مثال: عين دراهم، جندوبة" />
+
+        <label>رقم الهاتف (للتواصل المباشر)</label>
+        <input id="phone" type="tel" placeholder="مثال: 20123456" />
+
+        <button class="btn btn-primary" style="width:100%;margin-top:14px;padding:12px;" onclick="addOffer()">نشر العرض</button>
+      </div>
+    </section>
+
+    <section id="tab-profile" class="hidden">
+      <div class="card card-body">
+        <h3 style="margin:0 0 8px;">اختر نوع حسابك</h3>
+        <div class="meta" style="margin-bottom:12px;">يمكنك التبديل بين الأدوار أثناء التجربة:</div>
+        <div class="actions" style="flex-direction:column;">
+          <button class="btn btn-outline" onclick="setRole('فلاح')">👨‍🌾 فلاح (بيع الإنتاج مباشرة)</button>
+          <button class="btn btn-outline" onclick="setRole('تاجر جملة')">🚚 تاجر جملة (شراء وبيع كميات)</button>
+          <button class="btn btn-outline" onclick="setRole('مستهلك')">🛒 مستهلك (شراء بسعر الحقل)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="nav">
+    <button class="active" onclick="switchTab('home', this)"><span>🏠</span>الرئيسية</button>
+    <button onclick="switchTab('add', this)"><span>➕</span>إضافة عرض</button>
+    <button onclick="switchTab('profile', this)"><span>👤</span>حسابي</button>
+  </nav>
 
   <script>
-    let role = 'farmer';
-    const offers = JSON.parse(localStorage.getItem('souk_offers') || '[{"crop":"بطاطا عين دراهم","qty":"300 كغ","price":"1.1 د","role":"farmer"}]');
+    function makeThumb(crop, category) {
+      const t = (crop || '').toLowerCase();
+      let emoji = '🌾', bg1 = '#166534', bg2 = '#4ade80', label = category || 'منتج فلاحي';
+      if (t.includes('بطاط')) { emoji = '🥔'; bg1 = '#78350f'; bg2 = '#d97706'; label = 'بطاطا'; }
+      else if (t.includes('طماط') || t.includes('مطم')) { emoji = '🍅'; bg1 = '#991b1b'; bg2 = '#ef4444'; label = 'طماطم'; }
+      else if (t.includes('فلفل')) { emoji = '🌶️'; bg1 = '#14532d'; bg2 = '#dc2626'; label = 'فلفل'; }
+      else if (t.includes('بصل')) { emoji = '🧅'; bg1 = '#7e22ce'; bg2 = '#c084fc'; label = 'بصل'; }
+      else if (t.includes('تفاح')) { emoji = '🍎'; bg1 = '#7f1d1d'; bg2 = '#f87171'; label = 'تفاح'; }
+      else if (t.includes('برتقال') || t.includes('قارص')) { emoji = '🍊'; bg1 = '#9a3412'; bg2 = '#fb923c'; label = 'قوارص'; }
+      else if (t.includes('زيت')) { emoji = '🫒'; bg1 = '#3f6212'; bg2 = '#a3e635'; label = 'زيت زيتون'; }
+      else if (category === 'غلال') { emoji = '🍇'; bg1 = '#581c87'; bg2 = '#a855f7'; label = 'غلال'; }
+      else if (category === 'خضر') { emoji = '🥬'; bg1 = '#15803d'; bg2 = '#86efac'; label = 'خضر'; }
+      else if (category === 'حبوب') { emoji = '🌾'; bg1 = '#854d0e'; bg2 = '#facc15'; label = 'حبوب'; }
 
-    function setRole(r, el) {
-      role = r;
-      document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
-      el.classList.add('active');
-      document.getElementById('farmerBox').style.display = (role === 'buyer') ? 'none' : 'block';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="340">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/>
+        </linearGradient></defs>
+        <rect width="800" height="340" fill="url(#g)"/>
+        <circle cx="400" cy="138" r="76" fill="rgba(255,255,255,0.18)"/>
+        <text x="400" y="168" font-size="84" text-anchor="middle">${emoji}</text>
+        <text x="400" y="275" font-size="34" font-family="system-ui,sans-serif" font-weight="bold" fill="#ffffff" text-anchor="middle">${label}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const defaultOffers = [
+      { id: 1, crop: 'بطاطا فصلية', category: 'خضر', qty: '400 كغ', price: '1.15 د/كغ', region: 'عين دراهم - جندوبة', phone: '20000001', role: 'فلاح' },
+      { id: 2, crop: 'زيت زيتون بكر', category: 'زيوت', qty: '120 لتر', price: '18 د/لتر', region: 'سيدي بوزيد', phone: '20000002', role: 'فلاح' },
+      { id: 3, crop: 'طماطم طازجة', category: 'خضر', qty: '800 كغ', price: '1.3 د/كغ', region: 'نابل', phone: '20000003', role: 'تاجر جملة' }
+    ];
+
+    let offers = JSON.parse(localStorage.getItem('souk_offers_v4') || 'null') || defaultOffers;
+    let currentCat = 'الكل';
+    let currentRole = localStorage.getItem('souk_role') || 'فلاح';
+    document.getElementById('roleBadge').textContent = currentRole;
+
+    function updateAutoPreview() {
+      const crop = document.getElementById('crop').value;
+      const category = document.getElementById('category').value;
+      document.getElementById('photoPreview').src = makeThumb(crop, category);
+    }
+
+    function switchTab(tab, btn) {
+      ['home', 'add', 'profile'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (tab === 'add') updateAutoPreview();
+    }
+
+    function setCat(cat, btn) {
+      currentCat = cat;
+      document.querySelectorAll('.cat').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    function setRole(role) {
+      currentRole = role;
+      localStorage.setItem('souk_role', role);
+      document.getElementById('roleBadge').textContent = role;
+      switchTab('home', document.querySelectorAll('.nav button')[0]);
     }
 
     function addOffer() {
       const crop = document.getElementById('crop').value.trim();
+      const category = document.getElementById('category').value;
       const qty = document.getElementById('qty').value.trim();
       const price = document.getElementById('price').value.trim();
-      if (!crop || !qty || !price) return;
-      offers.unshift({ crop, qty, price, role });
-      localStorage.setItem('souk_offers', JSON.stringify(offers));
-      document.getElementById('crop').value = '';
-      document.getElementById('qty').value = '';
-      document.getElementById('price').value = '';
+      const region = document.getElementById('region').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      if (!crop || !qty || !price) return alert('الرجاء إدخال اسم المنتج والكمية والسعر');
+
+      offers.unshift({
+        id: Date.now(),
+        crop, category, qty, price,
+        region: region || 'تونس',
+        phone: phone || '',
+        role: currentRole
+      });
+      localStorage.setItem('souk_offers_v4', JSON.stringify(offers));
+      ['crop', 'qty', 'price', 'region', 'phone'].forEach(id => document.getElementById(id).value = '');
+      switchTab('home', document.querySelectorAll('.nav button')[0]);
+      render();
+    }
+
+    function removeOffer(id) {
+      offers = offers.filter(o => o.id !== id);
+      localStorage.setItem('souk_offers_v4', JSON.stringify(offers));
       render();
     }
 
     function render() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = offers.filter(o => {
+        const matchCat = currentCat === 'الكل' || o.category === currentCat;
+        const matchQ = !q || o.crop.toLowerCase().includes(q) || o.region.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
       const list = document.getElementById('list');
-      list.innerHTML = offers.map(o => `
-        <div class="item">
-          <div><strong>${o.crop}</strong> — ${o.price}</div>
-          <div style="font-size:13px;color:#475569">الكمية: ${o.qty}</div>
+      if (!filtered.length) {
+        list.innerHTML = '<div class="empty">لا توجد عروض مطابقة حالياً.</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(o => `
+        <div class="card">
+          <img class="thumb" src="${makeThumb(o.crop, o.category)}" alt="${o.crop}" />
+          <div class="card-body">
+            <div class="card-head">
+              <div>
+                <div class="title">${o.crop}</div>
+                <div class="meta">📍 ${o.region}</div>
+              </div>
+              <div class="price">${o.price}</div>
+            </div>
+            <div class="tags">
+              <span class="tag">${o.category}</span>
+              <span class="tag">الكمية: ${o.qty}</span>
+              <span class="tag">${o.role}</span>
+            </div>
+            <div class="actions">
+              ${o.phone ? `<a class="btn btn-primary" href="tel:${o.phone}">اتصال مباشر</a>` : `<button class="btn btn-outline" disabled>لا يوجد رقم</button>`}
+              <button class="btn btn-danger" onclick="removeOffer(${o.id})">حذف</button>
+            </div>
+          </div>
         </div>
       `).join('');
     }
+
+    updateAutoPreview();
     render();
   </script>
 </body>
