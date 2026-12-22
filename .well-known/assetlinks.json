@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.ihebontandem_spec.twa",
+      "sha256_cert_fingerprints": [
+        "54:0E:10:33:D6:38:24:74:34:E0:53:FA:39:EA:73:F4:D1:43:CC:48:8E:94:84:03:7D:D7:D7:70:BC:19:6C:2D"
+      ]
+    }
+  }
+]
